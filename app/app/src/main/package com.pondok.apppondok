@@ -1,6 +1,7 @@
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -26,33 +27,45 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppPondok() {
     var peran by remember { mutableStateOf<String?>(null) }
+    var menuTerpilih by remember { mutableStateOf<String?>(null) }
+
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF6F7F4)) {
-            when (peran) {
-                null -> LayarLogin { peran = it }
-                "pengurus" -> Dashboard(
+            when {
+                peran == null -> LayarLogin { peran = it }
+                menuTerpilih != null -> HalamanDetail(
+                    judul = menuTerpilih!!,
+                    kembali = { menuTerpilih = null }
+                )
+                peran == "pengurus" -> Dashboard(
                     judul = "Dashboard Pengurus",
                     menu = listOf(
                         "Pendaftaran Santri", "Berkas Wali", "Perkembangan",
                         "SPP", "Pelanggaran", "Prestasi",
                         "Perizinan", "Tanpa Keterangan", "Cetak Laporan",
                         "Atur Formulir", "Pengaturan Pondok"
-                    )
-                ) { peran = null }
-                "wali" -> Dashboard(
+                    ),
+                    klikMenu = { menuTerpilih = it },
+                    keluar = { peran = null }
+                )
+                peran == "wali" -> Dashboard(
                     judul = "Dashboard Wali Santri",
                     menu = listOf(
                         "Cek Perkembangan Ananda", "Daftar Santri Baru",
                         "Tagihan", "Notifikasi"
-                    )
-                ) { peran = null }
+                    ),
+                    klikMenu = { menuTerpilih = it },
+                    keluar = { peran = null }
+                )
                 else -> Dashboard(
                     judul = "Dashboard Santri",
                     menu = listOf(
                         "Hafalan Saya", "Prestasi Saya",
                         "Ajukan Izin", "Riwayat Izin"
-                    )
-                ) { peran = null }
+                    ),
+                    klikMenu = { menuTerpilih = it },
+                    keluar = { peran = null }
+                )
             }
         }
     }
@@ -81,7 +94,7 @@ fun TombolPeran(teks: String, klik: () -> Unit) {
 }
 
 @Composable
-fun Dashboard(judul: String, menu: List<String>, keluar: () -> Unit) {
+fun Dashboard(judul: String, menu: List<String>, klikMenu: (String) -> Unit, keluar: () -> Unit) {
     Column(modifier = Modifier.padding(20.dp)) {
         Spacer(Modifier.height(24.dp))
         Text("Pondok Pesantren Al-Hikmah", color = Emas, fontWeight = FontWeight.Bold)
@@ -94,17 +107,31 @@ fun Dashboard(judul: String, menu: List<String>, keluar: () -> Unit) {
             modifier = Modifier.weight(1f)
         ) {
             items(menu) { item ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Text(
-                        item,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(18.dp)
-                    )
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    modifier = Modifier.clickable { klikMenu(item) }
+                ) {
+                    Text(item, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(18.dp))
                 }
             }
         }
         OutlinedButton(onClick = keluar, modifier = Modifier.fillMaxWidth()) {
             Text("Keluar")
+        }
+    }
+}
+
+@Composable
+fun HalamanDetail(judul: String, kembali: () -> Unit) {
+    Column(modifier = Modifier.padding(20.dp)) {
+        Spacer(Modifier.height(24.dp))
+        Text("Pondok Pesantren Al-Hikmah", color = Emas, fontWeight = FontWeight.Bold)
+        Text(judul, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Hijau)
+        Spacer(Modifier.height(16.dp))
+        Text("Halaman $judul sedang dalam pengembangan.")
+        Spacer(Modifier.height(24.dp))
+        OutlinedButton(onClick = kembali, modifier = Modifier.fillMaxWidth()) {
+            Text("Kembali")
         }
     }
 }
